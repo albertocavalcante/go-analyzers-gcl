@@ -1,9 +1,9 @@
 module github.com/albertocavalcante/go-analyzers-gcl
 
-go 1.25.0
+go 1.26.0
 
 require (
 	github.com/albertocavalcante/go-analyzers v0.6.0
 	github.com/golangci/plugin-module-register v0.1.2
-	golang.org/x/tools v0.42.0
+	golang.org/x/tools v0.54.0
 )
