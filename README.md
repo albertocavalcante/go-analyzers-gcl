@@ -68,7 +68,14 @@ linters:
 
 ## Integration check
 
-After building the custom binary, run `./scripts/integration.sh`. It uses a temporary consumer and checks all four diagnostic identities, clean input, an unknown plugin, and a package-load failure. The check requires `jq`.
+From this checkout, use the repository's local plugin configuration and Go 1.25 as in CI. The check requires `jq`.
+
+```sh
+golangci-lint custom
+./scripts/integration.sh
+```
+
+The script checks a temporary consumer for clean input, one diagnostic from each registered analyzer, an unknown plugin and a missing import. It never applies edits. Keep the Go toolchain compatible with the pinned analysis dependencies. For example, with Go 1.27.4 they can fail to decode standard-library export data before any analyzer runs.
 
 ## License
 
