@@ -2,9 +2,17 @@ version: "2"
 linters:
   default: none
   enable:
-    - go-analyzers
+    - makecopy
+    - searchmigrate
+    - clampcheck
+    - sortmigrate
   settings:
     custom:
-      go-analyzers:
+      makecopy:
         type: module
-        description: "Custom analyzers for modern Go idioms"
+      searchmigrate:
+        type: module
+      clampcheck:
+        type: module
+      sortmigrate:
+        type: module

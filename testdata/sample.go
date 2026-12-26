@@ -33,3 +33,8 @@ func TriggerClampCheck() int {
 	}
 	return x
 }
+
+// TriggerSortMigrate should be flagged by sortmigrate.
+func TriggerSortMigrate(s []int) {
+	sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
+}
