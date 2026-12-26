@@ -41,31 +41,5 @@ jobs:
       - name: Build custom golangci-lint with plugin
         run: golangci-lint custom
 
-      - name: Run plugin against sample code
-        run: |
-          output=$(./custom-gcl run ./testdata/ 2>&1 || true)
-          echo "$output"
-
-          errors=0
-
-          if ! echo "$output" | grep -q "make+copy can be simplified"; then
-            echo "FAIL: makecopy analyzer did not fire"
-            errors=$((errors + 1))
-          fi
-
-          if ! echo "$output" | grep -q "sort.Search can potentially be replaced"; then
-            echo "FAIL: searchmigrate analyzer did not fire"
-            errors=$((errors + 1))
-          fi
-
-          if ! echo "$output" | grep -q "clamp pattern can be simplified"; then
-            echo "FAIL: clampcheck analyzer did not fire"
-            errors=$((errors + 1))
-          fi
-
-          if [ "$errors" -gt 0 ]; then
-            echo "FAIL: $errors analyzer(s) did not produce expected diagnostics"
-            exit 1
-          fi
-
-          echo "All 3 analyzers produced expected diagnostics"
+      - name: Test clean consumer and failure cases
+        run: ./scripts/integration.sh
