@@ -9,12 +9,14 @@
 
 ## Analyzers
 
-| Analyzer | Detects | Suggests |
+| Analyzer | Detects | Consider |
 |---|---|---|
 | `makecopy` | `make([]T, len(s))` + `copy(dst, s)` | `slices.Clone(s)` |
 | `searchmigrate` | `sort.Search(n, func(i int) bool { ... })` | `slices.BinarySearch(s, v)` |
 | `clampcheck` | `if x < lo { x = lo } else if x > hi { x = hi }` | `min(max(x, lo), hi)` |
 | `sortmigrate` | `sort.Slice` | `slices.SortFunc` |
+
+Review each candidate before editing. `slices.Clone` preserves nil while make and copy can produce a non-nil empty slice. `slices.BinarySearch` needs a compatible ascending search and returns both an index and a boolean. The clamp expression assumes ordered bounds. `slices.SortFunc` needs a three-way comparator in place of the index-based less function.
 
 These fill gaps left by the official [modernize](https://pkg.go.dev/golang.org/x/tools/go/analysis/passes/modernize) suite. See the [go-analyzers README](https://github.com/albertocavalcante/go-analyzers#why-these-analyzers) for details.
 
@@ -68,7 +70,7 @@ linters:
 
 ## Integration check
 
-From this checkout, use the repository's local plugin configuration and Go 1.25 as in CI. The check requires `jq`.
+From this checkout, use the repository's local plugin configuration and Go 1.25 as in CI. The check requires `jq` and network access to golangci-lint.run because `config verify` downloads the v2.9 JSON schema.
 
 ```sh
 golangci-lint custom

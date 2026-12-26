@@ -26,8 +26,18 @@ status=0
 	echo "unexpected findings exit: $status" >&2
 	exit 1
 }
-jq -e '[.Issues[].FromLinter] | sort == ["clampcheck", "makecopy", "searchmigrate", "sortmigrate"]' findings.json >/dev/null
-jq -e 'all(.Issues[]; .Pos.Filename == "sample.go" and .Pos.Line > 0 and (.Text | length > 0))' findings.json >/dev/null
+# Names alone cannot detect two accidentally swapped registrations.
+jq -e '
+  {
+    clampcheck: "clamp pattern",
+    makecopy: "make+copy",
+    searchmigrate: "sort.Search",
+    sortmigrate: "sort.Slice"
+  } as $expected |
+  ([.Issues[].FromLinter] | sort) == ($expected | keys) and
+  all(.Issues[]; .Pos.Filename == "sample.go" and .Pos.Line > 0 and
+    ($expected[.FromLinter] as $fragment | .Text | contains($fragment)))
+' findings.json >/dev/null
 jq -c '[.Issues[] | {FromLinter, Pos, Text}]' findings.json
 
 sed 's/makecopy/unknownplugin/g' "$root/.golangci.yml" >.golangci.yml
